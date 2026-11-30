@@ -1,74 +1,67 @@
 # WiFi AR Heatmap (Android)
 
-See your WiFi signal through the camera. Walk around, and coloured dots stay
-floating in the room exactly where you measured:
+See invisible signals through your camera. Walk around and coloured dots, plus a heatmap
+painted on the floor, stay fixed in the room where you measured.
 
-- **Green**: strong signal (around -30 to -50 dBm)
-- **Yellow**: OK (around -60 dBm)
-- **Red**: weak (-80 dBm and below)
+**Download:** open the [Releases page](../../releases) on your Android phone and tap
+`WifiArHeatmap.apk`. Every push to `main` builds a new APK automatically.
 
-## What you need
+## Modes (chips at the top)
 
-- An Android phone that supports ARCore (most phones from 2019 onwards; list:
-  https://developers.google.com/ar/devices)
-- A computer with **Android Studio** installed (free): https://developer.android.com/studio
-- A USB cable
+| Mode | What it maps | Colours |
+|---|---|---|
+| **WiFi** | Signal strength of your WiFi network (dBm) | red weak → green strong |
+| **Speed** | Real internet speed: a 2-second test every 75 cm | red slow → green fast |
+| **Mobile** | 4G / 5G signal (Android 10+) | red weak → green strong |
+| **Bluetooth** | Signal of one nearby Bluetooth device | red far → green close |
+| **Magnetic** | Magnetic field: finds wiring, steel and magnets in walls | blue normal → red strong |
 
-## Run it on your phone (about 15 minutes the first time)
+## Features
 
-1. **Unzip** this folder.
-2. **Open Android Studio** → *Open* → select the `WifiArHeatmap` folder.
-   Wait for "Gradle sync" to finish (bottom status bar). The first time, it downloads
-   a few hundred MB.
-3. **Turn on Developer mode on your phone:** Settings → About phone → tap
-   *Build number* 7 times.
-4. **Turn on USB debugging:** Settings → System → Developer options → *USB debugging*.
-5. Plug in the phone, tap **Allow** on the phone's popup.
-6. In Android Studio, pick your phone in the device dropdown at the top and press the
-   green **Run ▶** button.
-7. On first launch, allow **Camera** and **Location** access. (Location is only used
-   because Android hides the WiFi network *name* without it. Signal strength works
-   either way.) If asked, install *Google Play Services for AR*.
+- **Floor heatmap:** the floor is painted with a smooth colour map that fills the gaps between dots.
+- **Router finder:** after you've walked 2–3 m in different directions, a pulsing white marker
+  and an on-screen arrow show where the router (or Bluetooth device) most likely is.
+- **Extender tip (WiFi):** a blue marker shows the best spot for a mesh node or extender.
+- **Minimap:** tap **Map** for a top-down floor plan with dead zones outlined in red. Tap the map to enlarge it.
+- **Tap a dot** to see its exact value, network, band and channel, and when it was recorded.
+- **Sound (Geiger mode):** clicks and buzzes faster as the signal gets stronger.
+- **More menu:**
+  - *Nearby WiFi & channels*: all networks around you plus the least crowded channel
+  - *Choose Bluetooth device*: pick which device to map
+  - *Run speed test here*
+  - *Set reference points / Save map / Load saved map*: tap two fixed spots on the floor
+    (e.g. door corners) before saving; tap the same spots next time and the map lines up
+  - *Record video*: saves the AR view to your Gallery (Movies/WiFi AR Heatmap)
+  - *PDF report*: maps, stats and recommendations for every mode
+  - *Export CSV*: all raw measurements
+  - *Settings*: dot size, spacing, heatmap tile size and opacity, colour ranges, toggles
 
-## How to use it
+## Tips
 
-1. Make sure the phone is connected to the WiFi network you want to map.
-2. Point the camera at the room and move slowly until the tracking message disappears.
-3. Walk around **slowly**. A dot appears about 30 cm in front of the phone every 10 cm
-   you move.
-4. Turn around to see the trail of dots you've left behind.
-5. **Pause** stops adding dots, **Clear** removes them, and **Export** shares a CSV file
-   (time, x/y/z in metres, signal in dBm) that you can open in Excel or Google Sheets.
+- Walk slowly: Android only updates WiFi signal every 1–3 seconds.
+- Your body blocks WiFi, so readings change depending on which way you face. That's real physics.
+- Nearby network scans need Location turned on, and Android allows only ~4 scans per 2 minutes.
+- Speed mode uses data on your WiFi (up to ~25 MB per test on very fast connections).
+- Tracking works best in good light, pointing at things with texture (not blank walls).
 
-### Tips
+## Building yourself
 
-- Android only updates the signal value every 1–3 seconds, so walk slowly for a
-  smooth map.
-- Your body absorbs WiFi. Holding the phone between you and the router gives a
-  stronger reading than having your back to it. That's real physics, not a bug.
-- Tracking works best in a well-lit room with some texture (furniture, posters), not
-  blank white walls.
-- Dots are lost when you close the app (ARCore's coordinates reset each session).
+Open the folder in Android Studio and press Run, or push to GitHub and the workflow in
+`.github/workflows/build-apk.yml` builds and publishes the APK. `app/debug.keystore` is a
+public debug key committed on purpose so new builds install over old ones.
 
-## How it works
+## Code map
 
 | File | What it does |
 |---|---|
-| `MainActivity.kt` | Permissions, starts ARCore, buttons, CSV export |
-| `WifiSampler.kt` | Reads WiFi signal strength (RSSI) twice a second |
-| `ArRenderer.kt` | Every frame: draws camera, places new dots, draws dots |
-| `BackgroundRenderer.kt` | OpenGL code that shows the camera image |
-| `PointRenderer.kt` | OpenGL code that draws round coloured dots in 3D |
-| `RssiColors.kt` | Signal strength → colour (red → yellow → green) |
-| `SampleStore.kt` | Stores every measurement (position + signal) |
-
-ARCore tracks the phone's position in the room using the camera and motion sensors.
-Each time you move 10 cm, the app saves *(position, signal strength)* and draws a dot
-there. Because the dot is stored in room coordinates, it stays put as you walk around.
-
-## Ideas for next steps
-
-- Show the dot's exact dBm value when you tap it
-- Save and reload maps using ARCore Cloud Anchors
-- Map a specific router (BSSID) or all nearby networks using WiFi scans
-- Fill the floor with a smooth coloured heatmap instead of dots
+| `MainActivity.kt` | UI, modes, buttons, menus, permissions, ARCore session |
+| `ArRenderer.kt` | Per-frame: camera, heatmap, dots, markers, sampling, taps, video |
+| `Sources.kt`, `*Sampler.kt`, `SpeedTester.kt` | WiFi, mobile, Bluetooth, magnetometer, speed test |
+| `Analysis.kt` | Heat grid (IDW), router position (path-loss fit), extender tip, stats |
+| `ChannelAnalyzer.kt` | Nearby networks and channel congestion |
+| `HeatmapRenderer.kt`, `PointRenderer.kt`, `BackgroundRenderer.kt` | OpenGL drawing |
+| `MapDrawer.kt`, `MapView.kt`, `FinderArrowView.kt` | Minimap and finder arrow |
+| `MapStorage.kt` | Save and load maps using reference points |
+| `ReportGenerator.kt`, `FileExports.kt` | PDF report, CSV, video to gallery |
+| `VideoRecorder.kt`, `RecordableConfigChooser.kt` | Video recording of the AR view |
+| `GeigerCounter.kt`, `Settings.kt`, `SettingsDialog.kt` | Sound mode and settings |

@@ -40,6 +40,8 @@ object MapDrawer {
     }
     private val path = Path()
 
+    // Synchronized: the minimap (UI thread) and the PDF report (background) share these paints.
+    @Synchronized
     fun draw(canvas: Canvas, rect: RectF, d: Data, density: Float, background: Boolean = true) {
         val dp = density
         if (background) {
