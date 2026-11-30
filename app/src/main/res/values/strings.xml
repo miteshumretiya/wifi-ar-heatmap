@@ -4,7 +4,7 @@
     <string name="pause">Pause</string>
     <string name="record">Record</string>
     <string name="clear">Clear</string>
-    <string name="export">Export</string>
-    <string name="weak_label">-90 dBm</string>
-    <string name="strong_label">-30 dBm</string>
+    <string name="sound">Sound</string>
+    <string name="map">Map</string>
+    <string name="more">More</string>
 </resources>

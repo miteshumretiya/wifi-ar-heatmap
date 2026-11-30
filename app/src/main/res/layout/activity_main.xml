@@ -9,85 +9,143 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <TextView
-        android:id="@+id/status_text"
+    <!-- Top: status + mode chips -->
+    <LinearLayout
+        android:id="@+id/top_panel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="top"
         android:layout_margin="12dp"
-        android:background="@drawable/panel_bg"
-        android:padding="12dp"
-        android:text="@string/starting"
-        android:textColor="#FFFFFF"
-        android:textSize="15sp" />
+        android:orientation="vertical">
 
+        <TextView
+            android:id="@+id/status_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/panel_bg"
+            android:padding="12dp"
+            android:text="@string/starting"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp" />
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/mode_bar"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+    </LinearLayout>
+
+    <!-- Arrow pointing to the estimated router / device -->
+    <com.example.wifiar.FinderArrowView
+        android:id="@+id/finder_arrow"
+        android:layout_width="96dp"
+        android:layout_height="118dp"
+        android:layout_gravity="center"
+        android:visibility="gone" />
+
+    <!-- Bottom: minimap, tap details, controls -->
     <LinearLayout
-        android:id="@+id/bottom_panel"
+        android:id="@+id/bottom_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
         android:layout_margin="12dp"
-        android:background="@drawable/panel_bg"
-        android:orientation="vertical"
-        android:padding="12dp">
+        android:orientation="vertical">
 
-        <LinearLayout
+        <com.example.wifiar.MapView
+            android:id="@+id/map_view"
+            android:layout_width="160dp"
+            android:layout_height="160dp"
+            android:layout_gravity="end"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/detail_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/weak_label"
-                android:textColor="#FFFFFF"
-                android:textSize="12sp" />
-
-            <View
-                android:layout_width="0dp"
-                android:layout_height="12dp"
-                android:layout_marginStart="8dp"
-                android:layout_marginEnd="8dp"
-                android:layout_weight="1"
-                android:background="@drawable/legend_gradient" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/strong_label"
-                android:textColor="#FFFFFF"
-                android:textSize="12sp" />
-        </LinearLayout>
+            android:layout_marginTop="8dp"
+            android:background="@drawable/panel_bg"
+            android:padding="12dp"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp"
+            android:visibility="gone" />
 
         <LinearLayout
+            android:id="@+id/bottom_panel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:orientation="horizontal">
+            android:layout_marginTop="8dp"
+            android:background="@drawable/panel_bg"
+            android:orientation="vertical"
+            android:padding="10dp">
 
-            <Button
-                android:id="@+id/record_button"
-                android:layout_width="0dp"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/pause" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-            <Button
-                android:id="@+id/clear_button"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_weight="1"
-                android:text="@string/clear" />
+                <TextView
+                    android:id="@+id/legend_min"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp" />
 
-            <Button
-                android:id="@+id/export_button"
-                android:layout_width="0dp"
+                <View
+                    android:id="@+id/legend_bar"
+                    android:layout_width="0dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1" />
+
+                <TextView
+                    android:id="@+id/legend_max"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_weight="1"
-                android:text="@string/export" />
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/record_button"
+                    style="@style/ControlButton"
+                    android:text="@string/pause" />
+
+                <Button
+                    android:id="@+id/clear_button"
+                    style="@style/ControlButton"
+                    android:text="@string/clear" />
+
+                <Button
+                    android:id="@+id/sound_button"
+                    style="@style/ControlButton"
+                    android:text="@string/sound" />
+
+                <Button
+                    android:id="@+id/map_button"
+                    style="@style/ControlButton"
+                    android:text="@string/map" />
+
+                <Button
+                    android:id="@+id/more_button"
+                    style="@style/ControlButton"
+                    android:text="@string/more" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write   # needed to publish the APK as a release
+  contents: write   # publish the APK as a release, and the log if a build fails
 
 jobs:
   build:
@@ -26,7 +26,8 @@ jobs:
       - name: Build debug APK
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+          set -o pipefail
+          ./gradlew assembleDebug --console=plain 2>&1 | tee build.log
           cp app/build/outputs/apk/debug/app-debug.apk WifiArHeatmap.apk
 
       - name: Upload APK (workflow artifact)
@@ -42,3 +43,18 @@ jobs:
           name: WiFi AR Heatmap build ${{ github.run_number }}
           body: Debug build. Open this page on your Android phone and tap WifiArHeatmap.apk to install.
           files: WifiArHeatmap.apk
+
+      - name: Publish build log on failure
+        if: failure()
+        run: |
+          mkdir -p /tmp/logs
+          cp build.log /tmp/logs/ 2>/dev/null || echo "no log" > /tmp/logs/build.log
+          grep -E "^e: |^w: .*error|error:|FAILED|What went wrong" -A4 /tmp/logs/build.log > /tmp/logs/errors.txt || true
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan ci-logs
+          git rm -rfq .
+          cp /tmp/logs/* .
+          git add build.log errors.txt
+          git commit -qm "Build log for run ${{ github.run_number }}"
+          git push -f origin ci-logs
